@@ -1,6 +1,7 @@
 package de.hitec.nhplus;
 
 import de.hitec.nhplus.datastorage.ConnectionBuilder;
+import de.hitec.nhplus.utils.SetUpDB;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -10,6 +11,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -25,7 +28,15 @@ public class Main extends Application {
         mainWindow();
     }
 
+    public static void main(String[] args) {
+        if (Files.notExists(Path.of("db/nursingHome.db"))) {
+            SetUpDB.setUpDb();
+        }
+        launch(args);
+    }
+
     public void mainWindow() {
+
         try {
             FXMLLoader loader = new FXMLLoader(Main.class.getResource("/de/hitec/nhplus/MainWindowView.fxml"));
             BorderPane pane = loader.load();
@@ -44,9 +55,5 @@ public class Main extends Application {
         } catch (IOException exception) {
             LOGGER.log(Level.SEVERE, "Fehler beim Laden des Hauptfensters", exception);
         }
-    }
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }
