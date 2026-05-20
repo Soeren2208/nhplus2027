@@ -1,0 +1,150 @@
+@startuml
+
+skinparam style strictuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+skinparam defaultFontName "Helvetica"
+skinparam dpi 150
+scale 1.5
+
+left to right direction
+
+interface "Dao<T>" <<interface>> {
+    + create(t : T) : void
+    + read(key : long) : T
+    + readAll() : List<T>
+    + update(t : T) : void
+    + deleteById(key : long) : void
+}
+
+abstract class "DaoImp<T>" {
+    # connection : Connection
+    # logger : Logger
+    --
+    + DaoImp(connection : Connection)
+    + create(t : T) : void
+    + read(key : long) : T
+    + readAll() : List<T>
+    + update(t : T) : void
+    + deleteById(key : long) : void
+    {abstract} # getInstanceFromResultSet(set : ResultSet) : T
+    {abstract} # getListFromResultSet(set : ResultSet) : ArrayList<T>
+    {abstract} # getCreateStatement(t : T) : PreparedStatement
+    {abstract} # getReadByIDStatement(key : long) : PreparedStatement
+    {abstract} # getReadAllStatement() : PreparedStatement
+    {abstract} # getUpdateStatement(t : T) : PreparedStatement
+    {abstract} # getDeleteStatement(key : long) : PreparedStatement
+}
+
+class PatientDao {
+    --
+    + PatientDao(connection : Connection)
+    # getInstanceFromResultSet(result : ResultSet)
+    # getListFromResultSet(result : ResultSet)
+    # getCreateStatement(patient : Patient)
+    # getReadByIDStatement(pid : long)
+    # getReadAllStatement()
+    # getUpdateStatement(patient : Patient)
+    # getDeleteStatement(pid : long)
+}
+
+class TreatmentDao {
+    --
+    + TreatmentDao(connection : Connection)
+    # getInstanceFromResultSet(result : ResultSet)
+    # getListFromResultSet(result : ResultSet)
+    # getCreateStatement(treatment : Treatment)
+    # getReadByIDStatement(tid : long)
+    # getReadAllStatement()
+    # getUpdateStatement(treatment : Treatment)
+    # getDeleteStatement(tid : long)
+    - getReadAllTreatmentsOfOnePatientByPid(pid : long)
+    + readTreatmentsByPid(pid : long) : List<Treatment>
+}
+
+class ConnectionBuilder {
+    {static} - DB_NAME : String
+    {static} - URL : String
+    {static} - instance : ConnectionBuilder
+    - connection : Connection
+    --
+    - ConnectionBuilder()
+    {static} + getInstance() : ConnectionBuilder
+    + getConnection() : Connection
+    + closeConnection() : void
+}
+
+class DaoFactory {
+    {static} - instance : DaoFactory
+    --
+    - DaoFactory()
+    {static} + getDaoFactory() : DaoFactory
+    + createPatientDao() : PatientDao
+    + createTreatmentDao() : TreatmentDao
+}
+
+abstract class Person {
+    - firstName : String
+    - surname : String
+    --
+    + getFirstName() : String
+    + setFirstName(firstName : String) : void
+    + getSurname() : String
+    + setSurname(surname : String) : void
+}
+
+class Patient {
+    - pid : long
+    - dateOfBirth : String
+    - careLevel : String
+    - roomNumber : String
+    - assets : String
+    --
+    + getPid() : long
+    + getDateOfBirth() : String
+    + setDateOfBirth(dateOfBirth : String) : void
+    + getCareLevel() : String
+    + setCareLevel(careLevel : String) : void
+    + getRoomNumber() : String
+    + setRoomNumber(roomNumber : String) : void
+    + getAssets() : String
+    + setAssets(assets : String) : void
+    + toString() : String
+}
+
+class Treatment {
+    - tid : long
+    - pid : long
+    - date : LocalDate
+    - begin : LocalTime
+    - end : LocalTime
+    - description : String
+    - remarks : String
+    --
+    + getTid() : long
+    + getPid() : long
+    + getDate() : String
+    + setDate(date : String) : void
+    + getBegin() : String
+    + setBegin(begin : String) : void
+    + getEnd() : String
+    + setEnd(end : String) : void
+    + getDescription() : String
+    + setDescription(description : String) : void
+    + getRemarks() : String
+    + setRemarks(remarks : String) : void
+    + toString() : String
+}
+
+"Dao<T>"        <|..  "DaoImp<T>"
+"DaoImp<T>"     <|--  PatientDao
+"DaoImp<T>"     <|--  TreatmentDao
+PatientDao      ..>   Patient
+TreatmentDao    ..>   Treatment
+DaoFactory      -->   PatientDao
+DaoFactory      -->   TreatmentDao
+DaoFactory      ..>   ConnectionBuilder
+Person          <|--  Patient
+
+@enduml
